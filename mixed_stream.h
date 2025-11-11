@@ -29,12 +29,10 @@ private:
     }
     
     void flush() {
-        if (write_buffer_pos > 0 && file) {
-            int symb = fwrite(write_buffer, sizeof(char), write_buffer_pos, file);
-            if (symb != write_buffer_pos) {
-                throw Error::CAN_NOT_WRITE;
-            }
-            write_buffer_pos = 0;
+        pos+=write_buffer_pos;
+        write_from_buffer();
+        if (file) {
+            fflush(file);
         }
     }
 
@@ -81,12 +79,11 @@ public:
     int get_pos() const;
 
     char read_char();
-    std::string read_word(int count);
+    std::string read_word();
     std::string read_string();
 
     int seek(int new_pos);
-    void flush();
-    
+
     bool get_mode() const { return is_write_mode; }  
     long get_size() const;
 };
@@ -138,13 +135,21 @@ inline void Mixed_stream::close() {
 inline bool Mixed_stream::is_open() const {
     return open_flag;
 }
-// мб просто false возвращать
+
+
 inline bool Mixed_stream::is_end_of_stream() const {
-    if (!open_flag || !file || is_write_mode) return false;
-    
+    if (!open_flag || !file) return true;
+    if(is_write_mode) return false;
+
     if (read_buffer_pos < read_buffer_size) return false;
-    
-    return feof(file) != 0;
+
+    int ch = fgetc(file);
+    if (ch == EOF) {
+        return true;
+    } else {
+        ungetc(ch, file);
+        return false;
+    }
 }
 
 inline long Mixed_stream::get_size() const {
@@ -163,12 +168,13 @@ inline void Mixed_stream::write_char(const char& value) {
     }
     
     switch_to_write_mode();
-    
+    fseek(file, pos, SEEK_SET);
     int symb = fwrite(&value, sizeof(char), 1, file);
     if (symb != 1) {
         throw Error::CAN_NOT_WRITE;
     }
     pos++;
+    flush();
 }
 
 inline void Mixed_stream::write_word(const std::string& value) {
@@ -202,10 +208,6 @@ inline void Mixed_stream::write_string(const std::string& value) {
     }
     
     switch_to_write_mode();
-
-        if (!open_flag || !file) {
-        throw Error::CAN_NOT_OPEN_FILE;
-    }
 
     for (int i = 0; i < value.length(); i++) {
         if (write_buffer_pos >= WRITE_BUFFER_SIZE) {
@@ -249,7 +251,7 @@ inline char Mixed_stream::read_char() {
     return symb;
 }
 
-inline std::string Mixed_stream::read_word(int count) {
+inline std::string Mixed_stream::read_word() {
 
     std::string word;
     try {
@@ -294,6 +296,10 @@ inline int Mixed_stream::seek(int ind) {
     if (!open_flag || !file) {
         throw Error::CAN_NOT_OPEN_FILE;
     }
+
+    if (ind > get_size() || ind < 0) {
+        throw Error::CAN_NOT_SEEK;
+    }
     
     if (is_write_mode) {
         flush();
@@ -311,6 +317,7 @@ inline int Mixed_stream::seek(int ind) {
     fill_buffer();
     return pos;
 }
+
 
 inline int Mixed_stream::get_pos() const {
     return pos;

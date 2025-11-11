@@ -196,7 +196,7 @@ void test_read_stream_get_read_pos() {
 void test_read_stream_errors() {
     std::cout << "Тест обработки ошибок Read_stream: ";
     
-    Read_stream stream_null("null_file.txt");//несуществующий файл
+    Read_stream stream_null("null_file.txt");
     try {
         stream_null.open();
         assert(false);
@@ -546,6 +546,292 @@ void test_write_stream_overwrite() {
     std::cout << "пройден\n";
 }
 
+// Mixed_stream тесты
+void test_mixed_stream_open_close() {
+    std::cout << "Тест функций open/close Mixed_stream: ";
+    
+    Mixed_stream stream("test_mixed.txt");
+    assert(!stream.is_open());
+    
+    stream.open();
+    assert(stream.is_open());
+    
+    stream.close();
+    assert(!stream.is_open());
+    
+    remove("test_mixed.txt");
+    std::cout << "пройден\n";
+}
+
+void test_mixed_stream_write_read_char() {
+    std::cout << "Тест записи/чтения char Mixed_stream: ";
+    
+    Mixed_stream stream("test_mixed.txt");
+    stream.open();
+    
+    stream.write_char('A');
+    stream.write_char('B');
+    stream.write_char('C');
+    
+    stream.seek(0);
+    assert(stream.read_char() == 'A');
+    assert(stream.read_char() == 'B');
+    assert(stream.read_char() == 'C');
+    
+    stream.close();
+    remove("test_mixed.txt");
+    std::cout << "пройден\n";
+}
+
+void test_mixed_stream_write_read_string() {
+    std::cout << "Тест записи/чтения string Mixed_stream: ";
+    
+    Mixed_stream stream("test_mixed.txt");
+    stream.open();
+    
+    stream.write_string("Hello");
+    stream.write_string("World");
+    
+    stream.seek(0);
+    assert(stream.read_string() == "Hello");
+    assert(stream.read_string() == "World");
+    
+    stream.close();
+    remove("test_mixed.txt");
+    std::cout << "пройден\n";
+}
+
+void test_mixed_stream_write_read_word() {
+    std::cout << "Тест записи/чтения word Mixed_stream: ";
+    
+    Mixed_stream stream("test_mixed.txt");
+    stream.open();
+    
+    stream.write_word("Hello");
+    stream.write_word("World");
+    
+    stream.seek(0);
+    assert(stream.read_string() == "Hello World ");
+    
+    stream.close();
+    remove("test_mixed.txt");
+    std::cout << "пройден\n";
+}
+
+void test_mixed_stream_seek() {
+    std::cout << "Тест функции seek Mixed_stream: ";
+    
+    Mixed_stream stream("test_mixed.txt");
+    stream.open();
+    
+    stream.write_string("ABCDEFGHIJ");
+    stream.seek(0);
+    assert(stream.read_char() == 'A');
+    assert(stream.read_char() == 'B');
+    
+    stream.seek(0);
+    assert(stream.read_char() == 'A');
+    
+    stream.seek(5);
+    assert(stream.read_char() == 'F');
+    
+    stream.seek(2);
+    assert(stream.read_char() == 'C');
+    
+    stream.close();
+    remove("test_mixed.txt");
+    std::cout << "пройден\n";
+}
+
+void test_mixed_stream_get_size() {
+    std::cout << "Тест функции get_size Mixed_stream: ";
+    
+    std::string str = "Hello World!";
+    Mixed_stream stream("test_mixed.txt");
+    stream.open();
+    
+    stream.write_string(str);
+    assert(stream.get_size() == str.length()+2);//+2 тк добавляется \n
+    
+    stream.close();
+    remove("test_mixed.txt");
+    std::cout << "пройден\n";
+}
+
+void test_mixed_stream_is_end_of_stream() {
+    std::cout << "Тест функции is_end_of_stream Mixed_stream: ";
+    
+    Mixed_stream stream("test_mixed.txt");
+    stream.open();
+    
+    stream.write_word("ABC");
+    
+    stream.seek(0);
+    assert(!stream.is_end_of_stream());
+    std::cout << stream.read_char(); // A
+    assert(!stream.is_end_of_stream());
+    std::cout << stream.read_char(); // B
+    assert(!stream.is_end_of_stream());
+    std::cout << stream.read_char(); // C
+    assert(!stream.is_end_of_stream());
+    std::cout << stream.read_char(); //пробел, который добавляется после слова
+    assert(stream.is_end_of_stream());
+    
+    stream.close();
+    remove("test_mixed.txt");
+    std::cout << "пройден\n";
+}
+
+void test_mixed_stream_get_pos() {
+    std::cout << "Тест функции get_pos Mixed_stream: ";
+    
+    Mixed_stream stream("test_mixed.txt");
+    stream.open();
+    
+    assert(stream.get_pos() == 0);
+    
+    stream.write_char('A');
+    assert(stream.get_pos() == 1);
+    
+    stream.write_char('B');
+    assert(stream.get_pos() == 2);
+
+    
+    stream.close();
+    remove("test_mixed.txt");
+    std::cout << "пройден\n";
+}
+
+void test_mixed_stream_errors() {
+    std::cout << "Тест обработки ошибок Mixed_stream: ";
+    
+    Mixed_stream stream("test_mixed.txt");
+    try {
+        stream.read_char();
+        assert(false);
+    } catch (Error e) {
+        assert(e == Error::CAN_NOT_OPEN_FILE);
+    }
+    
+    stream.open();
+    stream.write_char('A');
+    stream.seek(0);
+    stream.read_char();
+    try {
+        stream.read_char();//попытка прочесть после конца файла
+        assert(false);
+    } catch (Error e) {
+        assert(e == Error::END_OF_STREAM);
+    }
+    
+    try {
+        stream.seek(10);
+    } catch (Error e) {
+        assert(e == Error::CAN_NOT_SEEK);
+    }
+    
+    stream.close();
+    remove("test_mixed.txt");
+    std::cout << "пройден\n";
+}
+
+void test_mixed_stream_empty_file() {
+    std::cout << "Тест пустого файла Mixed_stream: ";
+    
+    std::ofstream empty_file("empty_mixed.txt");
+    empty_file.close();
+
+    Mixed_stream stream_empty("empty_mixed.txt");
+    stream_empty.open();
+    assert(stream_empty.is_end_of_stream());
+    assert(stream_empty.get_size() == 0);
+
+    stream_empty.close();
+    remove("empty_mixed.txt");
+    std::cout << "пройден\n";
+}
+
+void test_mixed_stream_buffer_operations() {
+    std::cout << "Тест буфера Mixed_stream: ";
+    
+    std::string str;
+    for (int i = 0; i < 150; i++) {
+        str += std::to_string(i);
+    }
+    
+    Mixed_stream stream("test_mixed.txt");
+    stream.open();
+    
+    // Записываем данные
+    stream.write_string(str);
+    
+    // Читаем обратно
+    stream.seek(0);
+    std::string read_content;
+    while(!stream.is_end_of_stream()){
+        read_content += stream.read_char();
+    }
+    str += '\n';
+    assert(read_content == str);
+    assert(stream.is_end_of_stream());
+
+    stream.seek(0);
+    assert(stream.read_char() == '0');
+    
+    stream.seek(9); 
+    assert(stream.read_char() == '9');
+    
+    stream.close();
+    remove("test_mixed.txt");
+    std::cout << "пройден\n";
+}
+
+void test_mixed_stream_mode_switching() {
+    std::cout << "Тест переключения режимов Mixed_stream: ";
+    
+    Mixed_stream stream("test_mixed.txt");
+    stream.open();
+    
+    // Запись -> Чтение
+    stream.write_word("Hello");
+    assert(stream.get_mode() == true); // режим записи
+    
+    stream.seek(0);
+    assert(stream.get_mode() == false); // режим чтения
+    assert(stream.read_word() == "Hello");
+    
+    // Чтение -> Запись
+    stream.write_word("World");
+    assert(stream.get_mode() == true); // снова режим записи
+    
+    stream.seek(0);
+    assert(stream.read_string() == "Hello World ");
+    
+    stream.close();
+    remove("test_mixed.txt");
+    std::cout << "пройден\n";
+}
+
+void test_mixed_stream_overwrite() {
+    std::cout << "Тест перезаписи Mixed_stream: ";
+    
+    Mixed_stream stream("test_mixed.txt");
+    stream.open();
+    
+    stream.write_word("123456789");
+    
+    stream.seek(0);
+    stream.write_char('A');
+    
+    std::cout << stream.seek(0);
+    std::string str = stream.read_word();
+    assert(str == "A23456789");
+    
+    stream.close();
+    remove("test_mixed.txt");
+    std::cout << "пройден\n";
+}
+
 int main() {
     std::cout << "=== ТЕСТЫ READ_STREAM ===\n";
     test();
@@ -574,6 +860,23 @@ int main() {
     test_write_stream_buffer_operations();
     test_write_stream_overwrite();
     std::cout << "=== ТЕСТЫ WRITE_STREAM ПРОЙДЕНЫ ===\n\n";
+
+    
+    std::cout << "=== ТЕСТЫ MIXED_STREAM ===\n";
+    test_mixed_stream_open_close();
+    test_mixed_stream_write_read_char();
+    test_mixed_stream_write_read_string();
+    test_mixed_stream_write_read_word();
+    test_mixed_stream_seek();
+    test_mixed_stream_get_size();
+    test_mixed_stream_is_end_of_stream();
+    test_mixed_stream_get_pos();
+    test_mixed_stream_errors();
+    test_mixed_stream_empty_file();
+    test_mixed_stream_buffer_operations();
+    test_mixed_stream_mode_switching();
+    test_mixed_stream_overwrite();
+    std::cout << "=== ТЕСТЫ MIXED_STREAM ПРОЙДЕНЫ ===\n\n";
 
     return 0;
 }
