@@ -1,7 +1,8 @@
 #pragma once
-#include"read_stream.h"
-#include"write_stream.h"
-#include"mixed_stream.h"
+#include "../stream/stream.h"
+#include "../stream/read_stream.h"
+#include "../stream/write_stream.h"
+#include "../stream/mixed_stream.h"
 
 //test Read_stream
 void test_read_stream_open_close();
