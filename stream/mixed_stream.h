@@ -13,6 +13,7 @@ private:
         if (buffer_pos > 0 && file) {
             int symb = fwrite(buffer, sizeof(char), buffer_pos, file);
             if (symb != buffer_pos) {
+                errors_detection(Error::CAN_NOT_WRITE);
                 throw Error::CAN_NOT_WRITE;
             }
             buffer_pos = 0;
@@ -48,6 +49,7 @@ private:
 
 public:
     Mixed_stream(const std::string& f_name = "");
+    ~Mixed_stream();
 
     void open() override;
     void close() override;
@@ -60,17 +62,23 @@ public:
     char read_char();
     std::string read_word();
     std::string read_string();
+    std::string read_text();
 
     bool is_end_of_stream() const;
     bool get_mode() const;
 };
 
-inline Mixed_stream::Mixed_stream(const std::string& f_name) : Stream(f_name) {}
+Mixed_stream::Mixed_stream(const std::string& f_name) : Stream(f_name) {}
 
-inline void Mixed_stream::open() {
+ Mixed_stream::~Mixed_stream(){
+    close();
+}
+
+void Mixed_stream::open() {
     if (open_flag) return;
     
     if (file_name.empty()) {
+        errors_detection(Error::CAN_NOT_OPEN_FILE);
         throw Error::CAN_NOT_OPEN_FILE;
     }
     
@@ -78,6 +86,7 @@ inline void Mixed_stream::open() {
     if (!file) {
         file = fopen(file_name.c_str(), "wb+");
         if (!file) {
+            errors_detection(Error::CAN_NOT_OPEN_FILE);
             throw Error::CAN_NOT_OPEN_FILE;
         }
     }
@@ -87,7 +96,7 @@ inline void Mixed_stream::open() {
     fill_buffer();
 }
 
-inline void Mixed_stream::close() {
+void Mixed_stream::close() {
      if (is_open() && file) {
         if (is_write_mode && buffer_pos > 0) {
             write_from_buffer();
@@ -102,13 +111,10 @@ inline void Mixed_stream::close() {
     }
 }
 
-inline int Mixed_stream::seek(int ind) {
+int Mixed_stream::seek(int ind) {
     if (!open_flag || !file) {
+        errors_detection(Error::CAN_NOT_OPEN_FILE);
         throw Error::CAN_NOT_OPEN_FILE;
-    }
-
-    if (ind > get_size() || ind < 0) {
-        throw Error::CAN_NOT_SEEK;
     }
     
     if (is_write_mode) {
@@ -121,6 +127,7 @@ inline int Mixed_stream::seek(int ind) {
     
     int res = fseek(file, ind, SEEK_SET);
     if (res != 0) {
+        errors_detection(Error::CAN_NOT_SEEK);
         throw Error::CAN_NOT_SEEK;
     }
     
@@ -130,20 +137,23 @@ inline int Mixed_stream::seek(int ind) {
     return stream_pos;
 }
 
-inline void Mixed_stream::write_char(const char& value) {
+void Mixed_stream::write_char(const char& value) {
     if (!open_flag || !file) {
+        errors_detection(Error::CAN_NOT_OPEN_FILE);
         throw Error::CAN_NOT_OPEN_FILE;
     }
     switch_to_write_mode();
     int symb = fwrite(&value, sizeof(char), 1, file);
     if (symb != 1) {
+        errors_detection(Error::CAN_NOT_WRITE);
         throw Error::CAN_NOT_WRITE;
     }
     stream_pos++;
 }
 
-inline void Mixed_stream::write_word(const std::string& value) {
+void Mixed_stream::write_word(const std::string& value) {
     if (!open_flag || !file) {
+        errors_detection(Error::CAN_NOT_OPEN_FILE);
         throw Error::CAN_NOT_OPEN_FILE;
     }
     
@@ -166,8 +176,9 @@ inline void Mixed_stream::write_word(const std::string& value) {
     flush();
 }
 
-inline void Mixed_stream::write_text(const std::string& value) {
+void Mixed_stream::write_text(const std::string& value) {
     if (!open_flag || !file) {
+        errors_detection(Error::CAN_NOT_OPEN_FILE);
         throw Error::CAN_NOT_OPEN_FILE;
     }
     
@@ -184,8 +195,9 @@ inline void Mixed_stream::write_text(const std::string& value) {
     flush();
 }
 
-inline char Mixed_stream::read_char() {
+char Mixed_stream::read_char() {
     if (!open_flag || !file) {
+        errors_detection(Error::CAN_NOT_OPEN_FILE);
         throw Error::CAN_NOT_OPEN_FILE;
     }
     
@@ -207,17 +219,22 @@ inline char Mixed_stream::read_char() {
     return symb;
 }
 
-inline std::string Mixed_stream::read_word() {
+std::string Mixed_stream::read_word() {
     std::string word;
+    std::string stop_chars = " \t\n\r.,!?;:'\"()–";
+    
     try {
         char symb = read_char();
-        while(std::isspace(symb)) {
+        
+        while(stop_chars.find(symb) != -1) {
             symb = read_char();
         }
-        while(!std::isspace(symb)) {
+        
+        while(stop_chars.find(symb) == -1) {
             word += symb;
             symb = read_char();
         }
+        
     } catch (const Error& e) {
         if (e != Error::END_OF_STREAM) {
             throw;
@@ -226,7 +243,7 @@ inline std::string Mixed_stream::read_word() {
     return word;
 }
 
-inline std::string Mixed_stream::read_string() {
+std::string Mixed_stream::read_string() {
     std::string line;
     try {
         while (true) {
@@ -244,7 +261,22 @@ inline std::string Mixed_stream::read_string() {
     return line;
 }
 
-inline bool Mixed_stream::is_end_of_stream() const {
+std::string Mixed_stream::read_text() {
+    std::string text;
+    try {
+        while(!is_end_of_stream()) {
+            text += read_char();
+        }
+    } catch (const Error& e) {
+        if (e != Error::END_OF_STREAM) {
+            throw;  
+        }
+    }
+    return text;
+}
+
+
+bool Mixed_stream::is_end_of_stream() const {
     if (!open_flag || !file) return true;
     if(is_write_mode) return false;
 
@@ -259,6 +291,6 @@ inline bool Mixed_stream::is_end_of_stream() const {
     }
 }
 
-inline bool Mixed_stream::get_mode() const { 
+bool Mixed_stream::get_mode() const { 
     return is_write_mode; 
 }

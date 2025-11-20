@@ -41,5 +41,5 @@ void test_mixed_stream_get_pos();
 void test_mixed_stream_errors();
 void test_mixed_stream_empty_file();
 void test_mixed_stream_buffer_operations();
-void test_mixed_stream_mode_switching();
+void test_mixed_stream_mode_switch();
 void test_mixed_stream_overwrite();

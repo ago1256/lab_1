@@ -28,19 +28,22 @@ public:
     bool is_open() const;
     long get_size() const;
     long get_pos() const;
+    std::string get_file_name();
+
+    void print_file();
 };
 
-inline Stream::Stream(const std::string& f_name) 
+Stream::Stream(const std::string& f_name) 
     : file_name(f_name), file(nullptr), open_flag(false),
       stream_pos(0), is_write_mode(false),
       buffer_pos(0), buffer_size(0) {
 }
 
-inline bool Stream::is_open() const {
+bool Stream::is_open() const {
     return open_flag;
 }
 
-inline long Stream::get_size() const {
+long Stream::get_size() const {
     if (!open_flag || !file) return 0;
     
     long current_pos = ftell(file);
@@ -50,6 +53,41 @@ inline long Stream::get_size() const {
     return size;
 }
 
-inline long Stream::get_pos() const {
+long Stream::get_pos() const {
     return stream_pos;
+}
+
+void Stream::print_file() {
+    if (!open_flag || !file) {
+        std::cout << "Файл закрыт\n";
+        return;
+    }
+    
+    long curr_pos = ftell(file);
+    fseek(file, 0, SEEK_SET);
+    
+    std::cout << "Размер файла: " << get_size() << " байт\n\n";
+    std::cout << "Текущая позиция: " << get_pos() << "\n";
+    
+    long file_size = get_size();
+    
+    if (file_size > 0) {
+        char* read_buffer = new char[file_size]; 
+  
+        size_t bytes_read = fread(read_buffer, 1, file_size, file);
+  
+        std::cout.write(read_buffer, bytes_read);
+        
+        delete[] read_buffer;
+        
+        std::cout << "\nПрочитано " << bytes_read << " байт\n";
+    } else {
+        std::cout << "Файл пуст\n";
+    }
+ 
+    fseek(file, curr_pos, SEEK_SET);
+}
+
+std::string Stream::get_file_name(){
+    return file_name;
 }

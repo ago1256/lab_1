@@ -5,25 +5,25 @@
 
 void errors_detection(Error error) {
     if(error == Error::END_OF_STREAM){
-        std::cout << "ÐšÐ¾Ð½ÐµÑ† Ð¿Ð¾Ñ‚Ð¾ÐºÐ°.\n";
+        std::cout << "Š®­¥æ ¯®â®ª .\n";
     }
     if(error == Error::NOT_OPEN_STREAM){
-        std::cout << "ÐŸÐ¾Ñ‚Ð¾Ðº Ð½Ðµ Ð¾Ñ‚ÐºÑ€Ñ‹Ñ‚.\n";
+        std::cout << "®â®ª ­¥ ®âªàëâ.\n";
     }
     if(error == Error::CAN_NOT_SEEK){
-        std::cout << "ÐÐµÐ²Ð¾Ð·Ð¼Ð¾Ð¶Ð½Ð¾ Ð¿ÐµÑ€ÐµÐ¹Ñ‚Ð¸ Ð½Ð° Ð·Ð°Ð´Ð°Ð½Ð½ÑƒÑŽ Ð¿Ð¾Ð·Ð¸Ñ†Ð¸ÑŽ.\n";
+        std::cout << "¥¢®§¬®¦­® ¯¥à¥©â¨ ­  § ¤ ­­ãî ¯®§¨æ¨î.\n";
     }
      if(error == Error::CAN_NOT_OPEN_FILE){
-        std::cout << "ÐÐµÐ²Ð¾Ð·Ð¼Ð¾Ð¶Ð½Ð¾ Ð¾Ñ‚ÐºÑ€Ñ‹Ñ‚ÑŒ Ñ„Ð°Ð¹Ð».\n";
+        std::cout << "¥¢®§¬®¦­® ®âªàëâì ä ©«.\n";
     }
      if(error == Error::CAN_NOT_READ){
-        std::cout << "ÐÐµÐ²Ð¾Ð·Ð¼Ð¾Ð¶Ð½Ð¾ Ð¿Ñ€Ð¾Ñ‡Ð¸Ñ‚Ð°Ñ‚ÑŒ ÑÐ¸Ð¼Ð²Ð¾Ð».\n";
+        std::cout << "¥¢®§¬®¦­® ¯à®ç¨â âì á¨¬¢®«.\n";
     }
     if(error == Error::CAN_NOT_WRITE){
-        std::cout << "ÐÐµÐ²Ð¾Ð·Ð¼Ð¾Ð¶Ð½Ð¾ Ð·Ð°Ð¿Ð¸ÑÐ°Ñ‚ÑŒ ÑÐ¸Ð¼Ð²Ð¾Ð».\n";
+        std::cout << "¥¢®§¬®¦­® § ¯¨á âì á¨¬¢®«.\n";
     }
     if(error == Error::UNEXPECTED_ERROR){
-        std::cout << "ÐÐµÐ¿Ñ€ÐµÐ´Ð²Ð¸Ð´ÐµÐ½Ð½Ð°Ñ Ð¾ÑˆÐ¸Ð±ÐºÐ°.\n";
+        std::cout << "¥¯à¥¤¢¨¤¥­­ ï ®è¨¡ª .\n";
     }
 }
 

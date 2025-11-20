@@ -7,6 +7,7 @@ private:
         if (buffer_pos > 0 && file) {
             int symb = fwrite(buffer, sizeof(char), buffer_pos, file);
             if (symb != buffer_pos) {
+                errors_detection(Error::CAN_NOT_WRITE);
                 throw Error::CAN_NOT_WRITE;
             }
             buffer_pos = 0;
@@ -32,27 +33,28 @@ public:
     void write_char(char value);
     void write_word(const std::string& value);
     void write_text(const std::string& value);
-    void write_binary(const std::string& data);  
     
     bool is_end_of_stream() const;
 };
 
 
-inline Write_stream::Write_stream(const std::string& f_name) : Stream(f_name) {}
+Write_stream::Write_stream(const std::string& f_name) : Stream(f_name) {}
 
-inline Write_stream::~Write_stream() {
+Write_stream::~Write_stream() {
     close();
 }
 
-inline void Write_stream::open() {
+void Write_stream::open() {
     if (open_flag) return;
     
     if (file_name.empty()) {
+        errors_detection(Error::CAN_NOT_OPEN_FILE);
         throw Error::CAN_NOT_OPEN_FILE;
     }
     
     file = fopen(file_name.c_str(), "wb");
     if (!file) {
+        errors_detection(Error::CAN_NOT_OPEN_FILE);
         throw Error::CAN_NOT_OPEN_FILE;
     }
     
@@ -62,7 +64,7 @@ inline void Write_stream::open() {
     is_write_mode = true;
 }
 
-inline void Write_stream::close() {
+void Write_stream::close() {
     write_from_buffer();
     if (is_open() && file) {
         fclose(file);
@@ -74,8 +76,9 @@ inline void Write_stream::close() {
     }
 }
 
-inline int Write_stream::seek(int ind) {
+int Write_stream::seek(int ind) {
     if (!open_flag || !file) {
+        errors_detection(Error::CAN_NOT_OPEN_FILE);
         throw Error::CAN_NOT_OPEN_FILE;
     }
     
@@ -83,6 +86,7 @@ inline int Write_stream::seek(int ind) {
     
     int res = fseek(file, ind, SEEK_SET);
     if (res != 0 ) {
+        errors_detection(Error::CAN_NOT_SEEK);
         throw Error::CAN_NOT_SEEK;
     }
     
@@ -90,21 +94,24 @@ inline int Write_stream::seek(int ind) {
     return stream_pos;
 }
 
-inline void Write_stream::write_char(char value) {
+void Write_stream::write_char(char value) {
     if (!open_flag || !file) {
+        errors_detection(Error::CAN_NOT_OPEN_FILE);
         throw Error::CAN_NOT_OPEN_FILE;
     }
     
     int symb = fwrite(&value, sizeof(char), 1, file);
     if (symb != 1) {
+        errors_detection(Error::CAN_NOT_WRITE);
         throw Error::CAN_NOT_WRITE;
     } 
     stream_pos++;
 }
 
 
-inline void Write_stream::write_word(const std::string& value) {
+void Write_stream::write_word(const std::string& value) {
     if (!open_flag || !file) {
+        errors_detection(Error::CAN_NOT_OPEN_FILE);
         throw Error::CAN_NOT_OPEN_FILE;
     }
 
@@ -125,8 +132,9 @@ inline void Write_stream::write_word(const std::string& value) {
     flush();
 }
 
-inline void Write_stream::write_text(const std::string& value) {
+void Write_stream::write_text(const std::string& value) {
     if (!open_flag || !file) {
+        errors_detection(Error::CAN_NOT_WRITE);
         throw Error::CAN_NOT_WRITE;
     }
 
@@ -138,25 +146,6 @@ inline void Write_stream::write_text(const std::string& value) {
         buffer[buffer_pos] = value[i];
         buffer_pos++;
     }
-    
     flush();
 }
 
-
-
-inline void Write_stream::write_binary(const std::string& data) {
-    if (!open_flag || !file) {
-        throw Error::CAN_NOT_WRITE;
-    }
-    
-    size_t bytes_written = fwrite(data.data(), sizeof(char), data.size(), file);
-    if (bytes_written != data.size()) {
-        throw Error::CAN_NOT_WRITE;
-    }
-    stream_pos += bytes_written;
-}
-
-
-inline bool Write_stream::is_end_of_stream() const {
-    return false;
-}

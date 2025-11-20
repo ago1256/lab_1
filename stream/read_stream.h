@@ -12,6 +12,7 @@ private:
 
 public:
     Read_stream(const std::string& f_name = "");
+    ~Read_stream();
     
     void open() override;
     void close() override;
@@ -21,23 +22,28 @@ public:
     std::string read_word();
     std::string read_string();
     std::string read_text();
-    std::string read_binary(int size);
     
     bool is_end_of_stream() const;
 };
 
 
-inline Read_stream::Read_stream(const std::string& f_name) : Stream(f_name) {}
+Read_stream::Read_stream(const std::string& f_name) : Stream(f_name) {}
 
-inline void Read_stream::open() {
+ Read_stream::~Read_stream(){
+    close();
+}
+
+void Read_stream::open() {
     if (open_flag) return;
     
     if (file_name.empty()) {
+        errors_detection(Error::CAN_NOT_OPEN_FILE);
         throw Error::CAN_NOT_OPEN_FILE;
     }
     
     file = fopen(file_name.c_str(), "rb");
     if (!file) {
+        errors_detection(Error::CAN_NOT_OPEN_FILE);
         throw Error::CAN_NOT_OPEN_FILE;
     }
     open_flag = true; 
@@ -46,7 +52,7 @@ inline void Read_stream::open() {
     fill_buffer();
 }
 
-inline void Read_stream::close() {
+void Read_stream::close() {
     if (is_open() && file) {
         fclose(file);
         file = nullptr;
@@ -56,16 +62,19 @@ inline void Read_stream::close() {
     }
 }
 
-inline int Read_stream::seek(int ind) {
+int Read_stream::seek(int ind) {
     if (!open_flag || !file) {
+        errors_detection(Error::CAN_NOT_OPEN_FILE);
         throw Error::CAN_NOT_OPEN_FILE;
     }
     if (ind > get_size() || ind < 0) {
+        errors_detection(Error::CAN_NOT_SEEK);
         throw Error::CAN_NOT_SEEK;
     }
     
     int res = fseek(file, ind, SEEK_SET);
     if (res != 0) {
+        errors_detection(Error::CAN_NOT_SEEK);
         throw Error::CAN_NOT_SEEK;
     }
 
@@ -74,8 +83,9 @@ inline int Read_stream::seek(int ind) {
     return stream_pos;
 }
 
-inline char Read_stream::read_char() {
+char Read_stream::read_char() {
     if (!open_flag || !file) {
+        errors_detection(Error::CAN_NOT_OPEN_FILE);
         throw Error::CAN_NOT_OPEN_FILE;
     }
     
@@ -95,17 +105,24 @@ inline char Read_stream::read_char() {
     return symb;
 }
 
-inline std::string Read_stream::read_word() {
+
+std::string Read_stream::read_word() {
     std::string word;
+    
+    std::string stop_chars = " \t\n\r.,!?;:'\"()–";
+    
     try {
         char symb = read_char();
-        while(std::isspace(symb)) {
+        
+        while(stop_chars.find(symb) != -1) {
             symb = read_char();
         }
-        while(!std::isspace(symb)) {
+        
+        while(stop_chars.find(symb) == -1) {
             word += symb;
             symb = read_char();
         }
+        
     } catch (const Error& e) {
         if (e != Error::END_OF_STREAM) {
             throw;
@@ -113,8 +130,7 @@ inline std::string Read_stream::read_word() {
     }
     return word;
 }
-
-inline std::string Read_stream::read_string() {
+std::string Read_stream::read_string() {
     std::string line;
     try {
         while(true) {
@@ -132,7 +148,7 @@ inline std::string Read_stream::read_string() {
     return line;
 }
 
-inline std::string Read_stream::read_text() {
+std::string Read_stream::read_text() {
     std::string text;
     try {
         while(!is_end_of_stream()) {
@@ -146,25 +162,7 @@ inline std::string Read_stream::read_text() {
     return text;
 }
 
-inline std::string Read_stream::read_binary(int size) {
-    if (!open_flag || !file) {
-        throw Error::CAN_NOT_READ;
-    }
-    
-    std::string result;
-    result.resize(size);
-    
-    size_t bytes_read = fread(&result[0], sizeof(char), size, file);
-    if (bytes_read != size && !feof(file)) {
-        throw Error::CAN_NOT_READ;
-    }
-    
-    result.resize(bytes_read);
-    stream_pos += bytes_read;
-    return result;
-}
-
-inline bool Read_stream::is_end_of_stream() const {
+bool Read_stream::is_end_of_stream() const {
     if (!open_flag || !file) {
         return true;
     }
@@ -180,3 +178,4 @@ inline bool Read_stream::is_end_of_stream() const {
         return false;
     }
 }
+

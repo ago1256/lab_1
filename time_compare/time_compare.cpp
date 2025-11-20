@@ -9,7 +9,7 @@ using ms = std::chrono::duration<double, std::milli>;
 
 void compare_read_time_buffer() {
     
-    Read_stream stream("long_str_for_time_compare.txt");
+    Read_stream stream("data/long_str_for_time_compare.txt");
     stream.open();
     
     // Тест read_text
@@ -45,9 +45,9 @@ void compare_read_time_buffer() {
     }
     auto end_char = clk::now();
 
-    // Тест чтения из файла с прямым доступом (для сравнения)
+    // Тест чтения из файла без буфера
     auto start_direct = clk::now();
-    FILE* file = fopen("long_str_for_time_compare.txt", "r");
+    FILE* file = fopen("data/long_str_for_time_compare.txt", "r");
     int dir_count = 0;
     if (file) {
         setvbuf(file, NULL, _IONBF, 0);  
@@ -65,14 +65,14 @@ void compare_read_time_buffer() {
     std::cout << "read_text: " << ms(end_text - start_text).count() << " ms" << std::endl;
     std::cout << "read_word: " << ms(end_word - start_word).count() << " ms" << std::endl;
     std::cout << "read_string: " << ms(end_line - start_line).count() << " ms" << std::endl;
-    std::cout << "Прямое чтение: " << ms(end_direct - start_direct).count() << " ms" << std::endl;
+    std::cout << "Прямое чтение из файла без буфера: " << ms(end_direct - start_direct).count() << " ms" << std::endl;
     
     stream.close();
 }
 
 void compare_write_time_buffer(){
 
-    Read_stream stream_text("long_str_for_time_compare.txt");
+    Read_stream stream_text("data/long_str_for_time_compare.txt");
     stream_text.open();
     stream_text.seek(0);
     std::string text = stream_text.read_text();
@@ -114,7 +114,7 @@ void compare_write_time_buffer(){
     remove("long_file_write_time_compare.txt");
     stream.close();
     
-    // Тест записи в файл с прямым доступом (для сравнения)
+    // Тест записи в файл с прямым доступом без буфера
     auto start_direct = clk::now();
     FILE* file1 = fopen("write_char_direct.txt", "w");
     if(file1) {
@@ -129,7 +129,7 @@ void compare_write_time_buffer(){
     std::cout << "\nWRITE_STREAM" << std::endl;
     std::cout << "write_char: " << ms(end_char - start_char).count() << " ms" << std::endl;
     std::cout << "write_text: " << ms(end_line - start_line).count() << " ms" << std::endl;
-    std::cout << "Прямая запись: " << ms(end_direct - start_direct).count() << " ms" << std::endl;
+    std::cout << "Прямая запись в файл без буфера: " << ms(end_direct - start_direct).count() << " ms" << std::endl;
 
     stream.close();
     remove("long_file_write_time_compare.txt");
@@ -138,7 +138,7 @@ void compare_write_time_buffer(){
 
 void compare_mixed_stream_time_read() {
     
-    Mixed_stream stream("long_str_for_time_compare.txt");
+    Mixed_stream stream("data/long_str_for_time_compare.txt");
     stream.open();
     
     // Тест read_string
@@ -169,7 +169,7 @@ void compare_mixed_stream_time_read() {
 
     // Тест чтения из файла с прямым доступом (для сравнения)
     auto start_direct = clk::now();
-    FILE* file = fopen("long_str_for_time_compare.txt", "r");
+    FILE* file = fopen("data/long_str_for_time_compare.txt", "r");
     int dir_count = 0;
     if (file) {
         setvbuf(file, NULL, _IONBF, 0);  
@@ -186,14 +186,14 @@ void compare_mixed_stream_time_read() {
     std::cout << "read_char: " << ms(end_char - start_char).count() << " ms" << std::endl;
     std::cout << "read_word: " << ms(end_word - start_word).count() << " ms" << std::endl;
     std::cout << "read_string: " << ms(end_line - start_line).count() << " ms" << std::endl;
-    std::cout << "Прямое чтение: " << ms(end_direct - start_direct).count() << " ms" << std::endl;
+    std::cout << "Прямое чтение без буфера: " << ms(end_direct - start_direct).count() << " ms" << std::endl;
     
     stream.close();
 }
 
 void compare_mixed_stream_time_write(){
 
-    Read_stream stream_text("long_str_for_time_compare.txt");
+    Read_stream stream_text("data/long_str_for_time_compare.txt");
     stream_text.open();
     stream_text.seek(0);
     std::string text = stream_text.read_text();
@@ -234,7 +234,7 @@ void compare_mixed_stream_time_write(){
     remove("long_file_write_time_compare.txt");
     stream.close();
     
-    // Тест записи в файл с прямым доступом (для сравнения)
+    // Тест записи напрямую  из файла без буфреа
     auto start_direct = clk::now();
     FILE* file1 = fopen("write_char_direct.txt", "w");
     if(file1) {
@@ -249,7 +249,7 @@ void compare_mixed_stream_time_write(){
     std::cout << "\nMIXED_STREAM WRITE" << std::endl;
     std::cout << "write_char: " << ms(end_char - start_char).count() << " ms" << std::endl;
     std::cout << "write_text: " << ms(end_line - start_line).count() << " ms" << std::endl;
-    std::cout << "Прямая запись: " << ms(end_direct - start_direct).count() << " ms" << std::endl;
+    std::cout << "Прямая запись в файл без буфера: " << ms(end_direct - start_direct).count() << " ms" << std::endl;
 
     stream.close();
     remove("long_file_write_time_compare.txt");

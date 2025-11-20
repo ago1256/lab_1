@@ -3,6 +3,7 @@
 #include "../stream/stream.h"
 #include "../stream/write_stream.h"
 #include "../stream/mixed_stream.h"
+#include "../errors/errors.h"
 
 
 

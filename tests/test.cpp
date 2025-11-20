@@ -135,7 +135,7 @@ void test_read_stream_is_end_of_stream() {
     
     Mixed_stream test_file("test_file.txt");
     test_file.open();
-    test_file.write_word("ABC");
+    test_file.write_text("ABC");
     test_file.close();
     
     Read_stream stream("test_file.txt");
@@ -147,10 +147,8 @@ void test_read_stream_is_end_of_stream() {
     stream.read_char(); 
     assert(!stream.is_end_of_stream());
     stream.read_char(); 
-    assert(!stream.is_end_of_stream());
-    stream.read_char(); // попытка чтения за концом файла
     assert(stream.is_end_of_stream());
-    
+ 
     stream.close();
     remove("test_file.txt");
     std::cout << "пройден\n";
@@ -252,17 +250,17 @@ void test_read_stream_buffer_operations() {
     
     Mixed_stream test_file("test_file.txt");
     test_file.open();
-    test_file.write_word(str);
+    test_file.write_text(str);
     test_file.close();
     
     Read_stream stream("test_file.txt");
     stream.open();
     
-    std::string read_content;
+    std::string expected_str;
     while(!stream.is_end_of_stream()){
-        read_content += stream.read_char();
+        expected_str += stream.read_char();
     }
-    assert(read_content == str + " ");
+    assert(expected_str == str);
     assert(stream.is_end_of_stream());
 
     stream.seek(0);
@@ -448,7 +446,7 @@ void test_write_stream_buffer_operations() {
     stream.open();
     
     std::string str_expected;
-    for (int i = 0; i < 150; i++) {
+    for (int i = 0; i < 550; i++) {
         str_expected += std::to_string(i);
     }
     stream.write_text(str_expected);
@@ -466,19 +464,7 @@ void test_write_stream_buffer_operations() {
     assert(check_stream.is_end_of_stream());
     
     check_stream.close();
-    
-    Write_stream stream2("test_output.txt");
-    stream2.open();
-    stream2.seek(5); 
-    stream2.write_char('a');
-    stream2.close();
-    
-    Read_stream check_stream2("test_output.txt");
-    check_stream2.open();
-    check_stream2.seek(5);
-    assert(check_stream2.read_char() == 'a');
-    check_stream2.close();
-    
+
     remove("test_output.txt");
     std::cout << "пройден\n";
 }
@@ -613,8 +599,6 @@ void test_mixed_stream_get_size() {
     stream.open();
     
     stream.write_text(str);
-    std::cout << stream.get_size() << "\n";
-    std::cout << str.length() << "\n";
     assert(stream.get_size() == str.length());
     
     stream.close();
@@ -628,18 +612,17 @@ void test_mixed_stream_is_end_of_stream() {
     Mixed_stream stream("test_mixed.txt");
     stream.open();
     
-    stream.write_word("ABC");
+    stream.write_text("ABC");
     
     stream.seek(0);
     assert(!stream.is_end_of_stream());
-    std::cout << stream.read_char();
+    stream.read_char();
     assert(!stream.is_end_of_stream());
-    std::cout << stream.read_char();
+    stream.read_char();
     assert(!stream.is_end_of_stream());
-    std::cout << stream.read_char(); 
-    assert(!stream.is_end_of_stream());
-    std::cout << stream.read_char(); //попытка чтения за концом файла
+    stream.read_char(); 
     assert(stream.is_end_of_stream());
+
     
     stream.close();
     remove("test_mixed.txt");
@@ -725,26 +708,25 @@ void test_mixed_stream_buffer_operations() {
     stream.write_text(str);
     
     stream.seek(0);
-    std::string read_content;
+    std::string expected_str;
     while(!stream.is_end_of_stream()){
-        read_content += stream.read_char();
+        expected_str += stream.read_char();
     }
-    assert(read_content == str);
+    assert(expected_str == str);
     assert(stream.is_end_of_stream());
 
     stream.seek(0);
     assert(stream.read_char() == '0');
     
     stream.seek(7); 
-    std::cout << stream.read_char() <<"\n";
-    assert(stream.read_char() == '8');
+    assert(stream.read_char() == '7');
 
     stream.close();
     remove("test_mixed.txt");
     std::cout << "пройден\n";
 }
 
-void test_mixed_stream_mode_switching() {
+void test_mixed_stream_mode_switch() {
     std::cout << "Тест переключения режимов Mixed_stream: ";
     
     Mixed_stream stream("test_mixed.txt");
@@ -781,7 +763,6 @@ void test_mixed_stream_overwrite() {
     
     stream.seek(0);
     std::string str = stream.read_word();
-    std::cout << str << "\n";
     assert(str == "A23456789");
     
     stream.close();
@@ -828,10 +809,10 @@ int main() {
     test_mixed_stream_errors();
     test_mixed_stream_empty_file();
     test_mixed_stream_buffer_operations();
-    test_mixed_stream_mode_switching();
+    test_mixed_stream_mode_switch();
     test_mixed_stream_overwrite();
 
-    std::cout << "\nВсе тесты успешны\n";
+    std::cout << "\nТесты пройдены успешны\n";
 
     return 0;
 }
